@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Te Amo mi niña helmosha</title>
+<meta name="claude:search" content="Tarjeta navideña animada: un árbol de Navidad de ceros y unos que crece desde el tronco, con estrella, frases de amor y regalos hechos con las palabras te amo.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#061019;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Te Amo mi niña helmosha. Árbol de Navidad de código binario con regalos"></canvas>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const frases=["Eres mi regalo favorito","Feliz Navidad, mi amor","Contigo todo brilla más","Mi lugar favorito es a tu lado","Te fatiamo muchísimo"];
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bit=()=>Math.random()<.5?'0':'1';
+const azar=(a,b)=>a+Math.random()*(b-a);
+let W,H,paso,celdas,estrella,nieve,cajas,cima,base,t0=performance.now();
+
+function armar(){
+  const d=devicePixelRatio||1;
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  cima=H*.25;base=H*.82;
+  const alto=base-cima,ancho=Math.min(W*.92,alto*.85);
+  paso=Math.max(8,Math.min(15,alto/36));
+  celdas=[];
+  const copa=alto*.86;
+  for(let y=cima+paso;y<base;y+=paso){
+    const p=(y-cima)/copa;
+    let medio;
+    if(p<=1){const piso=(p*4)%1||1;medio=ancho/2*p*(.6+.4*piso)}
+    else medio=ancho*.07;
+    const n=Math.floor(medio/(paso*.75));
+    for(let i=-n;i<=n;i++){
+      const tronco=p>1,r=Math.random();
+      celdas.push({x:W/2+i*paso*.75,y,b:bit(),f:azar(0,6.3),
+        col:tronco?'#c98a4b':r<.05?'#ff5c6c':r<.09?'#ffd75e':r<.12?'#7fd4ff':r<.55?'#2fbf71':'#62e89a',
+        luz:!tronco&&r<.12,t:(base-y)/alto*7+azar(0,.35)});
+    }
+  }
+  estrella=[];
+  const R=Math.min(alto*.085,42),pts=[];
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;pts.push([Math.cos(a)*r,Math.sin(a)*r])}
+  for(let j=-R;j<=R;j+=6)for(let i=-R;i<=R;i+=6){
+    let dentro=false;
+    for(let a=0,b=9;a<10;b=a++){const[p,q]=pts[a],[u,v]=pts[b];if((q>j)!=(v>j)&&i<(u-p)*(j-q)/(v-q)+p)dentro=!dentro}
+    if(dentro)estrella.push({x:W/2+i,y:cima+j,b:bit()});
+  }
+  const u=Math.min(W,520),c=W/2;
+  cajas=[[-.37,.2,'#ff6b81'],[-.18,.13,'#7fd4ff'],[.17,.14,'#ffd75e'],[.36,.21,'#c79bff']]
+    .map(([dx,s,col])=>({x:c+dx*u,l:Math.min(s*u,H*.13),col}));
+  nieve=Array.from({length:45},()=>({x:azar(0,W),y:azar(0,H),v:azar(8,25),b:bit()}));
+}
+
+function texto(s,y,max,col,a){
+  x.globalAlpha=a;x.fillStyle=col;x.shadowColor=col;x.shadowBlur=12;
+  let f=max;
+  do{x.font=`700 ${f}px 'Dancing Script',cursive`;f--}while(x.measureText(s).width>W*.92&&f>12);
+  x.fillText(s,W/2,y);x.shadowBlur=0;x.globalAlpha=1;
+}
+
+function regalo(g,a,t){
+  const l=g.l,iz=g.x-l/2,ar=H*.96-l,f=Math.max(5,l/8);
+  x.globalAlpha=a;x.font=`bold ${f}px monospace`;
+  const cw=x.measureText('te amo ').width,cols=Math.max(1,Math.round(l/cw)),filas=Math.floor(l/(f*1.1));
+  for(let j=0;j<filas;j++)for(let i=0;i<cols;i++){
+    x.fillStyle=(j==Math.floor(filas/2))?'#fff':g.col;
+    x.globalAlpha=a*(.75+.25*Math.sin(t*3+i*2+j));
+    x.fillText('te amo',iz+(i+.5)*l/cols,ar+(j+.6)*f*1.1,l/cols-1);
+  }
+  x.globalAlpha=a;x.fillStyle='#fff';
+  const fm=Math.max(6,l/7);x.font=`bold ${fm}px monospace`;
+  x.fillText('te amo',g.x-l*.22,ar-fm*.4,l*.45);
+  x.fillText('te amo',g.x+l*.22,ar-fm*.4,l*.45);
+  x.globalAlpha=1;
+}
+
+let ultimo=0;
+function dibujar(ahora){
+  const t=quieto?30:(ahora-t0)/1000,dt=Math.min(.05,(ahora-ultimo)/1000);ultimo=ahora;
+  x.fillStyle='#061019';x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';
+  x.font='10px monospace';x.fillStyle='#ffffff55';
+  for(const n of nieve){n.y=(n.y+n.v*dt)%H;x.fillText(n.b,n.x,n.y)}
+
+  texto('Te Amo mi niña helmosha',H*.08,42,'#ff9db0',Math.min(1,t/1.2));
+  if(t>10){const k=(t-10)/3.5;texto(frases[Math.floor(k)%frases.length],H*.15,27,'#fff3d6',Math.min(1,Math.sin((k%1)*Math.PI)*3))}
+
+  x.font=`bold ${paso}px monospace`;
+  const cambia=!quieto;
+  for(const c of celdas){
+    const e=t-1-c.t;if(e<0)continue;
+    if(cambia&&Math.random()<.045)c.b=c.b=='0'?'1':'0';
+    const par=.5+.5*Math.sin(t*(c.luz?5:2)+c.f);
+    x.globalAlpha=Math.min(1,e*2)*(c.luz?.45+.55*par:.7+.3*par);
+    x.fillStyle=e<.3?'#fff':c.col;
+    x.fillText(c.b,c.x,c.y);
+  }
+  const s=Math.min(1,Math.max(0,t-8.5));
+  if(s){
+    x.font='bold 8px monospace';x.fillStyle='#ffe27a';x.shadowColor='#ffd23f';x.shadowBlur=10+6*Math.sin(t*4);
+    x.globalAlpha=s;
+    for(const e of estrella){if(cambia&&Math.random()<.05)e.b=bit();x.fillText(e.b,e.x,e.y)}
+    x.shadowBlur=0;
+  }
+  x.globalAlpha=1;
+  cajas.forEach((g,i)=>{const a=Math.min(1,Math.max(0,t-9.5-i*.5));if(a)regalo(g,a,t)});
+  requestAnimationFrame(dibujar);
+}
+addEventListener('resize',armar);
+cv.addEventListener('click',()=>{t0=performance.now()});
+armar();requestAnimationFrame(dibujar);
+</script>
+</body>
+</html>
